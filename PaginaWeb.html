@@ -1,0 +1,1862 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>🌍 Explorando la Felicidad Global: Dashboard Interactivo 2024</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<style>
+/* Tipografía moderna y base */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+
+:root {
+    /* ================== MODO CLARO (POR DEFECTO) ================== */
+    --primary-blue: #2563eb;
+    --light-blue: #3b82f6;
+    --dark-blue: #1e40af;
+    --shadow-light: 0 4px 12px rgba(0, 0, 0, 0.05);
+    --shadow-medium: 0 8px 20px rgba(0, 0, 0, 0.1);
+    --border-radius-large: 20px;
+    --color-high: #16a34a; /* Verde */
+    --color-middle: #f97316; /* Naranja */
+    --color-low: #dc2626; /* Rojo */
+    
+    /* Colores de Fondo y Texto */
+    --color-bg: #f4f6f8;
+    --color-bg-main: #ffffff;
+    --color-text-primary: #2e3a59;
+    --color-text-secondary: #475569;
+    --color-border: #e0e7ff;
+    --color-card-bg: #f7f9ff;
+    --color-card-bg-hover: #eef2ff;
+    --color-header-bg: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+    --color-nav-bg: #ffffff;
+    --color-nav-border: #e0e0e0;
+    --color-nav-text: #333;
+}
+
+/* ================== NUEVO: MODO OSCURO ================== */
+body.dark-mode {
+    --primary-blue: #3b82f6;
+    --light-blue: #60a5fa;
+    --dark-blue: #bfdbfe;
+    --shadow-light: 0 4px 12px rgba(0, 0, 0, 0.1);
+    --shadow-medium: 0 8px 20px rgba(0, 0, 0, 0.2);
+    --color-high: #22c55e;
+    --color-middle: #f59e0b;
+    --color-low: #ef4444;
+
+    /* Colores de Fondo y Texto Invertidos */
+    --color-bg: #111827;
+    --color-bg-main: #1f2937;
+    --color-text-primary: #f9fafb;
+    --color-text-secondary: #9ca3af;
+    --color-border: #374151;
+    --color-card-bg: #374151;
+    --color-card-bg-hover: #4b5563;
+    --color-header-bg: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
+    --color-nav-bg: #1f2937;
+    --color-nav-border: #374151;
+    --color-nav-text: #f9fafb;
+}
+/* ======================================================== */
+
+
+/* ========================================================== */
+/* ========= NUEVO: RESET BÁSICO Y SCROLL SUAVE ========== */
+/* ========================================================== */
+* {
+    box-sizing: border-box;
+}
+html {
+    scroll-behavior: smooth; /* ¡Animación de scroll al cambiar de pestaña! */
+}
+/* ========================================================== */
+
+
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--color-bg); /* Modificado para Modo Oscuro */
+    color: var(--color-text-primary); /* Modificado para Modo Oscuro */
+    margin: 0;
+    padding: 0;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition: background-color 0.3s ease, color 0.3s ease; /* Transición suave */
+}
+
+/* ========================================================== */
+/* ========= BARRA DE NAVEGACIÓN (MODIFICADA) =============== */
+/* ========================================================== */
+.main-nav {
+    background: var(--color-nav-bg); /* Modificado para Modo Oscuro */
+    border-bottom: 1px solid var(--color-nav-border); /* Modificado para Modo Oscuro */
+    padding: 10px 40px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: sticky; /* Fija la barra arriba */
+    top: 0;
+    z-index: 1000;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.nav-content {
+    display: flex;
+    justify-content: space-between; /* Modificado para acomodar el botón dark */
+    align-items: center;
+    width: 100%;
+    max-width: 1400px; /* Ancho máximo */
+}
+
+.nav-links {
+    list-style: none;
+    display: flex;
+    gap: 30px; /* Espacio entre links */
+    margin: 0;
+    padding: 0;
+    flex-wrap: wrap; /* Permite que los links se ajusten en pantallas pequeñas */
+    justify-content: center; /* Centra los links si se envuelven */
+    flex-grow: 1; /* Permite que los links se centren */
+    padding-left: 80px; /* Compensa el espacio del botón de modo oscuro */
+}
+.nav-links a {
+    text-decoration: none;
+    color: var(--color-nav-text); /* Modificado para Modo Oscuro */
+    font-weight: 700; /* Letra gruesa como en la imagen */
+    font-size: 0.9rem;
+    letter-spacing: 0.5px;
+    transition: all 0.2s ease; /* Transición suave */
+    padding-bottom: 5px; /* Espacio para el borde inferior */
+    border-bottom: 2px solid transparent; /* Borde transparente por defecto */
+    
+    /* NUEVO: Flexbox para alinear iconos */
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.nav-links a:hover {
+    color: var(--primary-blue); /* Color al pasar el mouse */
+}
+
+/* ========================================================== */
+/* ========= NUEVO: ESTILOS PARA ICONOS DE NAVEGACIÓN ======= */
+/* ========================================================== */
+.nav-icon {
+    width: 16px;
+    height: 16px;
+    stroke-width: 2.5;
+    stroke: currentColor; /* Hereda el color del texto del enlace */
+    fill: none;
+    transition: all 0.2s ease;
+}
+.nav-links a.active-nav-link .nav-icon {
+    stroke: var(--primary-blue); /* Color del icono activo */
+}
+/* ========================================================== */
+
+.nav-links a.active-nav-link {
+    color: var(--primary-blue);
+    border-bottom: 2px solid var(--primary-blue); /* Borde azul cuando está activo */
+}
+/* ========================================================== */
+
+
+/* ========================================================== */
+/* ========= NUEVO: BOTÓN DE MODO OSCURO ==================== */
+/* ========================================================== */
+.dark-mode-toggle {
+    background: var(--color-card-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 50px;
+    width: 44px;
+    height: 24px;
+    padding: 2px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    position: relative;
+    transition: all 0.3s ease;
+}
+.dark-mode-toggle:hover {
+    border-color: var(--primary-blue);
+}
+.toggle-icon {
+    width: 18px;
+    height: 18px;
+    position: absolute;
+    transition: all 0.3s ease;
+}
+.toggle-icon.sun {
+    left: 3px;
+    stroke: #f59e0b;
+    opacity: 1;
+}
+.toggle-icon.moon {
+    right: 3px;
+    stroke: var(--primary-blue);
+    opacity: 0;
+}
+body.dark-mode .toggle-icon.sun {
+    opacity: 0;
+    transform: translateX(-20px);
+}
+body.dark-mode .toggle-icon.moon {
+    opacity: 1;
+    transform: translateX(0);
+}
+/* Mover la luna fuera de la vista en modo claro */
+body:not(.dark-mode) .toggle-icon.moon {
+    transform: translateX(20px);
+}
+/* ========================================================== */
+
+
+/* ========================================================== */
+/* ========= MODIFICACIÓN: HEADER (RESTAURADO) ============== */
+/* ========================================================== */
+header {
+    /* NUEVO: Gradiente más dinámico */
+    background: var(--color-header-bg);
+    color: white;
+    padding: 50px 20px;
+    text-align: center;
+    box-shadow: 0 8px 25px rgba(30, 64, 175, 0.5);
+    border-bottom-left-radius: var(--border-radius-large);
+    border-bottom-right-radius: var(--border-radius-large);
+    transition: background-image 0.3s ease;
+}
+
+header h1 {
+    color: #fff;
+    font-weight: 800;
+    font-size: 2.8rem;
+    margin-bottom: 10px;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.25);
+}
+
+header p {
+    color: #fff;
+    font-size: 1.3rem;
+    font-weight: 500;
+    opacity: 0.95;
+    max-width: 800px;
+    margin: 0 auto;
+}
+/* ========================================================== */
+
+
+main {
+    max-width: 1200px; /* Más ancho */
+    /* MODIFICACIÓN: Se restaura el margen negativo para el solapamiento */
+    margin: -30px auto 60px auto; 
+    padding: 40px;
+    background-color: var(--color-bg-main); /* Modificado para Modo Oscuro */
+    box-shadow: var(--shadow-medium); /* Sombra más notable */
+    border-radius: var(--border-radius-large);
+    transition: all 0.3s ease;
+    position: relative; /* Para la sombra flotante */
+}
+
+/* ========================================================== */
+/* ========= NUEVO ESTILO: SECCIÓN DE INTRODUCCIÓN ========== */
+/* ========================================================== */
+#intro-section h2 {
+    /* El <h2> es el título de la pestaña, pero la intro tiene su propio título */
+    border-bottom: none;
+    text-align: left;
+    font-size: 2.5rem;
+    padding-bottom: 0;
+    margin-bottom: 15px;
+}
+#intro-section p {
+    font-size: 1.1rem;
+    line-height: 1.8;
+    margin-bottom: 20px;
+}
+#intro-section .intro-list {
+    font-size: 1.1rem;
+    margin: 20px 0 30px 20px;
+}
+
+/* ========================================================== */
+/* ========= NUEVO ESTILO: LAYOUT DE INTRO CON IMAGEN ======= */
+/* ========================================================== */
+.intro-layout {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    flex-wrap: wrap; /* Para que en móvil se ponga uno sobre otro */
+}
+.intro-text {
+    flex: 1; /* Ocupa el espacio disponible */
+    min-width: 300px; /* Para que se ajuste bien */
+}
+.intro-image {
+    flex: 1;
+    min-width: 300px;
+    text-align: center;
+}
+.intro-image img {
+    width: 100%;
+    max-width: 450px; /* Limitar el tamaño de la imagen */
+    border-radius: var(--border-radius-large);
+    box-shadow: var(--shadow-medium);
+}
+/* ========================================================== */
+
+
+h2, h3 {
+    color: var(--dark-blue);
+    font-weight: 700;
+    margin-bottom: 25px;
+    letter-spacing: 0.03em;
+    transition: color 0.3s ease;
+}
+
+h2 {
+    font-size: 2.2rem;
+    border-bottom: 3px solid var(--primary-blue);
+    padding-bottom: 10px;
+    max-width: 100%;
+    text-align: center;
+}
+
+main p {
+    font-size: 1.05rem;
+    color: var(--color-text-secondary); /* Modificado para Modo Oscuro */
+    max-width: 950px;
+    margin: 0 auto 25px auto;
+    transition: color 0.3s ease;
+}
+
+/* ========================================================== */
+/* ========= MODIFICADO: Estilo de Botones de Filtro ======== */
+/* ========================================================== */
+.filter-buttons {
+    margin: 30px auto 50px auto;
+    max-width: 800px;
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+.filter-buttons button {
+    /* NUEVO: Estilo "Ghost" o "Fantasma" */
+    background-color: transparent; /* Modificado */
+    color: var(--light-blue);
+    border: 2px solid var(--light-blue);
+    padding: 10px 22px;
+    border-radius: 25px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 1.05rem;
+    box-shadow: none; /* Quitamos la sombra por defecto */
+    transition: all 0.2s ease; /* Transición suave */
+}
+
+.filter-buttons button:hover,
+.filter-buttons button.active {
+    /* NUEVO: Relleno al pasar el mouse o estar activo */
+    background-color: var(--primary-blue);
+    color: #fff; /* Texto blanco al activar */
+    border-color: var(--primary-blue);
+    transform: translateY(-2px); /* Efecto de levantar */
+    box-shadow: 0 6px 15px rgba(37, 99, 235, 0.3); /* Sombra de color */
+}
+
+/* Modo Oscuro para Botones */
+body.dark-mode .filter-buttons button {
+    color: var(--light-blue);
+    border-color: var(--light-blue);
+}
+body.dark-mode .filter-buttons button:hover,
+body.dark-mode .filter-buttons button.active {
+    color: #fff;
+    border-color: var(--primary-blue);
+    box-shadow: 0 6px 15px rgba(59, 130, 246, 0.2); /* Sombra más sutil */
+}
+/* ========================================================== */
+
+
+/* 2. Key Performance Indicators (KPIs) - MEJORA DE DETALLE */
+.kpi-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 30px;
+    margin: 40px auto;
+    max-width: 1000px;
+}
+
+.kpi-card {
+    background-color: var(--color-card-bg-hover); /* Modificado para Modo Oscuro */
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: var(--shadow-light); /* Modificado */
+    text-align: center;
+    border: 1px solid var(--color-border); /* Modificado para Modo Oscuro */
+    transition: all 0.3s ease;
+}
+
+.kpi-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-medium);
+}
+
+.kpi-card h3 {
+    margin: 0 0 10px 0;
+    font-size: 1.2rem;
+    color: var(--dark-blue);
+}
+
+.kpi-card .data {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--primary-blue);
+}
+
+/* Estilos específicos para cada KPI */
+.kpi-card.most-happy .data { color: var(--color-high); }
+.kpi-card.least-happy .data { color: var(--color-low); }
+.kpi-card.colombia .data { color: #f59e0b; }
+
+/* Separador */
+hr {
+    border: 0;
+    height: 1px;
+    background: var(--color-border); /* Modificado para Modo Oscuro */
+    margin: 50px 0;
+    max-width: 95%;
+    margin-left: auto;
+    margin-right: auto;
+    transition: background-color 0.3s ease;
+}
+
+/* 3. Mapa Leaflet */
+#map {
+    height: 550px; /* Más alto para mejor visualización */
+    max-width: 100%;
+    margin: 0 auto 50px auto;
+    border-radius: var(--border-radius-large);
+    box-shadow: var(--shadow-medium);
+}
+
+/* NUEVO: Filtro Invertido para Mapa en Modo Oscuro */
+body.dark-mode .leaflet-tile-pane {
+    filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9);
+}
+body.dark-mode .leaflet-marker-icon,
+body.dark-mode .leaflet-marker-shadow,
+body.dark-mode .leaflet-popup-content-wrapper {
+    filter: invert(1) hue-rotate(180deg); /* Re-invierte los marcadores */
+}
+/* ========================================================== */
+
+/* Estilo para la Leyenda del Mapa (MEJORA VISUAL) */
+.leaflet-container .leaflet-control-attribution {
+    background: rgba(255, 255, 255, 0.8);
+    padding: 0 5px;
+    border-radius: 4px;
+}
+.legend {
+    line-height: 18px;
+    color: #555;
+    background: white;
+    padding: 10px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.2);
+    border-radius: 8px;
+}
+/* Modo Oscuro para Leyenda */
+body.dark-mode .legend {
+    background: var(--color-bg-main);
+    color: var(--color-text-primary);
+    box-shadow: 0 0 15px rgba(0,0,0,0.5);
+}
+body.dark-mode .leaflet-control-attribution {
+    background: rgba(31, 41, 55, 0.8);
+    color: var(--color-text-secondary);
+}
+/* ========================================================== */
+
+.legend i {
+    width: 18px;
+    height: 18px;
+    float: left;
+    margin-right: 8px;
+    opacity: 0.8;
+    border-radius: 50%;
+}
+
+/* 4. Selector de País (Radar Chart) - OPTIMIZACIÓN DE ESPACIO */
+#countrySelectorContainer {
+    max-width: 700px;
+    margin: 20px auto 40px auto;
+    padding: 20px;
+    border: 1px solid var(--color-border); /* Modificado */
+    border-radius: 12px;
+    background-color: var(--color-card-bg); /* Modificado */
+    box-shadow: var(--shadow-light);
+    transition: all 0.3s ease;
+}
+
+#countrySelectMultiple {
+    width: 100%;
+    padding: 10px;
+    border-radius: 8px;
+    border: 2px solid var(--light-blue);
+    font-size: 1.05rem;
+    height: 350px; /* Altura suficiente para ver más opciones */
+    background-color: var(--color-bg-main); /* Modificado */
+    color: var(--color-text-primary); /* Modificado */
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+    cursor: pointer;
+    overflow-y: scroll;
+    transition: all 0.3s ease;
+}
+
+#countrySelectMultiple option {
+    padding: 8px 10px;
+    font-size: 0.95rem;
+    color: #334155;
+}
+body.dark-mode #countrySelectMultiple option {
+    color: var(--color-text-primary);
+}
+
+#countrySelectMultiple option:hover {
+    background-color: var(--color-card-bg-hover);
+}
+
+#countrySelectMultiple option:checked {
+    background-color: var(--primary-blue);
+    color: white;
+}
+body.dark-mode #countrySelectMultiple option:checked {
+    color: #fff;
+}
+
+/* 5. Análisis/Conclusión */
+.analysis {
+    background: var(--color-card-bg-hover);
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.1);
+    border-left: 5px solid var(--primary-blue);
+    transition: all 0.3s ease;
+}
+.analysis p {
+    font-style: italic;
+    font-size: 1rem;
+    color: var(--color-text-secondary); /* Modificado */
+    margin: 0;
+}
+
+/* ========================================================== */
+/* ============ MODIFICACIÓN ESTILOS: SECCIÓN ANÁLISIS ====== */
+/* ========================================================== */
+.analysis-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin: 40px auto;
+}
+.analysis-card {
+    background: var(--color-card-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    padding: 25px;
+    box-shadow: var(--shadow-light);
+    display: flex; /* Añadido para mejor control */
+    flex-direction: column; /* Añadido */
+    transition: all 0.3s ease; /* NUEVO: Transición suave */
+}
+/* NUEVO: Efecto Hover para levantar la tarjeta */
+.analysis-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-medium);
+}
+.analysis-card img { /* Estilo para la imagen añadida */
+    width: 100%;
+    height: 120px; /* Altura fija */
+    object-fit: cover; /* Evita distorsión */
+    border-radius: 8px;
+    margin-bottom: 15px;
+    /* NUEVO: Efecto en la imagen */
+    filter: saturate(0.8);
+    transition: all 0.3s ease;
+}
+/* NUEVO: Efecto hover en la imagen */
+.analysis-card:hover img {
+    filter: saturate(1.2);
+}
+.analysis-card h3 {
+    margin-top: 0;
+    font-size: 1.3rem;
+    color: var(--primary-blue);
+}
+.analysis-card p {
+    font-size: 0.95rem;
+    line-height: 1.7;
+    margin-bottom: 0;
+    flex-grow: 1; /* Empuja el título hacia arriba */
+}
+/* ========================================================== */
+
+/* ========================================================== */
+/* ============ NUEVOS ESTILOS: LISTAS TOP 10 =============== */
+/* ========================================================== */
+.ranking-list {
+    list-style: none;
+    padding-left: 0;
+    max-width: 600px;
+    margin: 30px auto;
+    counter-reset: ranking-counter; /* Inicia el contador */
+}
+.ranking-list li {
+    counter-increment: ranking-counter; /* Incrementa el contador por cada <li> */
+    background-color: var(--color-card-bg); /* Modificado */
+    border: 1px solid var(--color-border); /* Modificado */
+    border-radius: 10px;
+    padding: 15px 20px 15px 60px; /* Espacio a la izquierda para el número */
+    margin-bottom: 12px;
+    font-size: 1.2rem;
+    font-weight: 600;
+    position: relative;
+    box-shadow: var(--shadow-light);
+    transition: all 0.3s ease;
+}
+.ranking-list li:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-medium);
+    background-color: var(--color-card-bg-hover);
+}
+.ranking-list li::before {
+    content: "#" counter(ranking-counter); /* Muestra "#1", "#2", etc. */
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--primary-blue);
+    font-weight: 800;
+    font-size: 1.1rem;
+    min-width: 30px;
+    text-align: right;
+}
+/* Colores especiales para la lista */
+#top-10-happy .ranking-list li::before { color: var(--color-high); }
+#top-10-sad .ranking-list li::before { color: var(--color-low); }
+
+/* Para los 10 menos felices, el contador debe empezar desde el rango */
+#top-10-sad .ranking-list {
+    counter-reset: none; /* Desactivamos el contador automático */
+}
+#top-10-sad .ranking-list li::before {
+    content: "#" attr(data-rank); /* Usamos el atributo 'data-rank' */
+    color: var(--color-low);
+    font-weight: 800;
+}
+/* ========================================================== */
+
+/* ========================================================== */
+/* ========= NUEVOS ESTILOS: SECCIÓN COLAPSABLE (FAQ) ======= */
+/* ========================================================== */
+.faq-container {
+    max-width: 800px;
+    margin: 30px auto;
+    border: 1px solid var(--color-border); /* Modificado */
+    border-radius: 10px;
+    overflow: hidden; /* Para que los bordes redondeados afecten a los hijos */
+}
+.faq-item {
+    border-bottom: 1px solid var(--color-border); /* Modificado */
+}
+.faq-item:last-child {
+    border-bottom: none;
+}
+.faq-question {
+    background: var(--color-card-bg); /* Modificado */
+    border: none;
+    width: 100%;
+    text-align: left;
+    padding: 20px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--dark-blue);
+    cursor: pointer;
+    position: relative;
+    transition: background-color 0.2s ease;
+}
+.faq-question:hover {
+    background-color: var(--color-card-bg-hover); /* Modificado */
+}
+/* NUEVO: Fondo para la pregunta activa */
+.faq-question.active {
+    background-color: var(--color-card-bg-hover); /* Modificado */
+}
+.faq-question::after {
+    content: '+';
+    font-size: 1.8rem;
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    transition: transform 0.2s ease;
+    color: var(--primary-blue);
+}
+.faq-question.active::after {
+    content: '−'; /* Signo menos */
+    transform: translateY(-50%); /* Quitado el rotate */
+}
+.faq-answer {
+    background: var(--color-bg-main); /* Modificado */
+    padding: 0 20px; /* Padding se aplica al <p> interior */
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease-out, background-color 0.3s ease;
+}
+.faq-answer p {
+    padding: 20px 0;
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.7;
+}
+/* ========================================================== */
+
+/* ========================================================== */
+/* ========= NUEVO: ESTILOS PARA LA TABLA DE DATOS ========== */
+/* ========================================================== */
+.data-table-container {
+    width: 100%;
+    overflow-x: auto; /* Permite scroll horizontal en móvil */
+    margin-top: 30px;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+}
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 800px; /* Ancho mínimo para forzar scroll si es necesario */
+}
+.data-table th, 
+.data-table td {
+    padding: 12px 15px;
+    text-align: left;
+    border-bottom: 1px solid var(--color-border);
+}
+.data-table thead th {
+    background-color: var(--color-card-bg);
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    position: sticky; /* Encabezado pegajoso (para scroll vertical) */
+    top: 0;
+}
+.data-table tbody tr {
+    transition: background-color 0.2s ease;
+}
+.data-table tbody tr:hover {
+    background-color: var(--color-card-bg-hover);
+}
+.data-table tbody tr:last-child td {
+    border-bottom: none;
+}
+.data-table td:first-child,
+.data-table th:first-child {
+    text-align: center;
+}
+/* Estilos para ordenar */
+.data-table th.sortable {
+    cursor: pointer;
+    user-select: none;
+    position: relative;
+    padding-right: 30px; /* Espacio para el icono */
+}
+.data-table th.sortable:hover {
+    background-color: var(--color-card-bg-hover);
+}
+.sort-icon {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1.2rem;
+    color: var(--primary-blue);
+    opacity: 0.3;
+}
+.data-table th.sortable[data-sort-dir="asc"] .sort-icon,
+.data-table th.sortable[data-sort-dir="desc"] .sort-icon {
+    opacity: 1;
+}
+/* ========================================================== */
+
+
+/* Responsive */
+@media (max-width: 1200px) {
+    main {
+        padding: 30px;
+        margin: -30px 20px 60px 20px; /* Ajuste para móviles */
+    }
+    .kpi-container {
+        grid-template-columns: 1fr;
+    }
+    .nav-links {
+        padding-left: 0; /* Quitamos padding en móvil */
+    }
+    .dark-mode-toggle {
+        /* Movemos el botón a la derecha */
+        order: 2;
+    }
+}
+
+/* Responsive para la NAV (Modificado) */
+@media (max-width: 900px) {
+    .main-nav {
+        padding: 10px 10px; /* Menos padding lateral */
+    }
+    .nav-content {
+        justify-content: space-between; /* Modificado */
+    }
+    .nav-links {
+        gap: 15px; /* Menos espacio */
+        flex-grow: 0; /* Ya no necesita crecer */
+        padding-left: 0;
+        order: 1; /* Mover links al centro */
+    }
+    /* NUEVO: Ocultar texto y mostrar solo icono en pantallas medianas */
+    .nav-links a span {
+        display: none;
+    }
+    .nav-icon {
+        width: 20px;
+        height: 20px;
+    }
+    .dark-mode-toggle {
+        order: 2; /* Mover botón al final */
+    }
+}
+
+@media (max-width: 700px) {
+    main {
+        margin: 20px 15px 40px 15px;
+        padding: 20px;
+    }
+    header h1 { font-size: 2rem; }
+    header p { font-size: 1rem; }
+    h2 { font-size: 1.7rem; }
+    .filter-buttons {
+        flex-direction: column;
+        gap: 10px;
+    }
+    #chart-container, #radar-chart-container {
+        height: 300px;
+    }
+    #map {
+        height: 300px;
+    }
+    .nav-links {
+        gap: 8px; /* Reduce más el espacio en móviles */
+        justify-content: space-around; /* Mejor distribución */
+        width: 100%;
+        order: 2; /* Mover links abajo */
+        margin-top: 10px;
+    }
+    .nav-content {
+        flex-wrap: wrap; /* Permitir que el botón y los links se reordenen */
+    }
+    .dark-mode-toggle {
+        order: 1; /* Poner el botón en la esquina superior derecha */
+        /* Posicionamiento absoluto para esquina */
+        position: absolute;
+        top: 10px;
+        right: 15px;
+    }
+    .nav-links a {
+        font-size: 0.65rem; /* Aún más pequeño */
+        padding-bottom: 3px;
+    }
+    .ranking-list li {
+        padding: 12px 15px 12px 55px;
+        font-size: 1rem;
+    }
+    #intro-section h2 { font-size: 2rem; }
+    #intro-section p { font-size: 1rem; }
+
+    .faq-question { font-size: 1rem; padding-right: 40px; }
+    .faq-question::after { font-size: 1.5rem; }
+    .faq-answer p { font-size: 0.9rem; }
+}
+
+/* Responsive para el layout de Intro */
+@media (max-width: 768px) {
+    .intro-layout {
+        flex-direction: column-reverse; /* Pone la imagen arriba en móvil */
+    }
+    .intro-text h2 {
+        text-align: center; /* Centra el H2 en móvil */
+        font-size: 2rem;
+    }
+    .intro-image img {
+        max-width: 100%;
+    }
+}
+
+/* NUEVO: Ocultar iconos en desktop (donde el texto es visible) */
+@media (min-width: 901px) {
+    .nav-icon {
+        display: none;
+    }
+    .nav-links a {
+        gap: 0; /* Sin espacio para el icono oculto */
+    }
+    .dark-mode-toggle {
+        order: 2;
+    }
+    .nav-links {
+        padding-left: 0; /* Quitar compensación */
+        justify-content: center;
+        flex-grow: 1;
+    }
+    .nav-content {
+        justify-content: space-between;
+    }
+}
+
+</style>
+</head>
+<body>
+
+<nav class="main-nav">
+    <div class="nav-content">
+        <ul class="nav-links">
+            <li><a href="#intro-section" class="nav-tab-link active-nav-link">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                <span>INICIO</span>
+            </a></li>
+            <li><a href="#faq-section" class="nav-tab-link">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                <span>PREGUNTAS</span>
+            </a></li>
+            <li><a href="#dashboard" class="nav-tab-link">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"></path><path d="m18 9-5 5-4-4-3 3"></path></svg>
+                <span>DASHBOARD</span>
+            </a></li>
+            <li><a href="#top-10-happy" class="nav-tab-link">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                <span>TOP 10 FELICES</span>
+            </a></li>
+            <li><a href="#top-10-sad" class="nav-tab-link">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                <span>TOP 10 MENOS FELICES</span>
+            </a></li>
+            <li><a href="#map-section" class="nav-tab-link">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                <span>MAPA</span>
+            </a></li>
+            <li><a href="#radar-section" class="nav-tab-link">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 7 10-10 10-10-10Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                <span>COMPARACIÓN</span>
+            </a></li>
+            <li><a href="#analysis-section" class="nav-tab-link">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+                <span>ANÁLISIS</span>
+            </a></li>
+            <li><a href="#data-table-section" class="nav-tab-link">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="3" y1="15" x2="21" y2="15"></line><line x1="12" y1="3" x2="12" y2="21"></line></svg>
+                <span>TABLA DE DATOS</span>
+            </a></li>
+        </ul>
+        
+        <button id="darkModeToggle" class="dark-mode-toggle" aria-label="Toggle dark mode">
+            <svg class="toggle-icon sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+            <svg class="toggle-icon moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        </button>
+        </div>
+</nav>
+
+<header>
+    <h1>🌍 Explorando la Felicidad Global</h1>
+    <p>Análisis detallado de los factores que influyen en el bienestar de las naciones</p>
+</header>
+
+
+<main>
+
+<section id="intro-section" class="page-section" style="display: block;">
+    
+    <div class="intro-layout">
+        <div class="intro-text">
+            <h2>Bienvenido al Dashboard de Felicidad Global 2024</h2>
+            <p>
+                Este proyecto es una visualización interactiva de los datos del **Informe Mundial de la Felicidad 2024**. Nuestro propósito es tomar la información compleja y multidimensional de este informe y hacerla accesible, comprensible y atractiva para cualquier persona interesada en el estado del bienestar global.
+            </p>
+            <p>
+                El Informe Mundial de la Felicidad (World Happiness Report) es una publicación anual que clasifica a 143 países según qué tan felices se perciben sus ciudadanos.
+            </p>
+        </div>
+        <div class="intro-image">
+            <img src="images/comunidad.jpeg" alt="Comunidad Global">
+        </div>
+    </div>
+
+    <p style="margin-top: 30px;">
+        No se trata solo de riqueza económica; el informe utiliza una métrica clave llamada "Escalera de Cantril" (donde los encuestados califican su vida en una escala de 0 a 10) y luego analiza los factores que explican estas diferencias.
+        En este contexto, la "felicidad" o "bienestar" se explica consistentemente por seis variables clave:
+    </p>
+    <ul class="intro-list">
+        <li>Apoyo Social</li>
+        <li>Esperanza de Vida Saludable</li>
+        <li>Libertad para tomar decisiones de vida</li>
+        <li>Generosidad</li>
+        <li>Percepción de la Corrupción</li>
+        <li>PIB per cápita (no incluido en nuestro gráfico radar, pero sí en el informe)</li>
+    </ul>
+    <p>
+        Utilizando los enlaces de navegación de arriba, te invitamos a explorar estos datos. Podrás ver el ranking completo en el **Dashboard**, comparar los factores de tus países de interés en el **Mapa** y el gráfico de **Comparación**, y entender qué tienen en común los países en la cima (y en el fondo) de la lista.
+    </p>
+    <hr>
+</section>
+
+<section id="faq-section" class="page-section" style="display: none;">
+    <h2>❓ Preguntas Frecuentes (FAQ)</h2>
+    <p>Respuestas rápidas a las dudas más comunes sobre el informe.</p>
+    <div class="faq-container">
+        
+        <div class="faq-item">
+            <button class="faq-question">¿Qué mide exactamente el "Score" de felicidad?</button>
+            <div class="faq-answer">
+                <p>El "Score" (Puntuación) se basa en la "Escalera de Cantril". Se pide a los encuestados que imaginen una escalera donde la mejor vida posible para ellos es un 10 y la peor es un 0. Luego, califican su propia vida actual en esa escala. El "Score" de un país es el promedio de estas respuestas.</p>
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <button class="faq-question">¿Por qué los países nórdicos siempre están en la cima?</button>
+            <div class="faq-answer">
+                <p>Países como Finlandia, Dinamarca e Islandia obtienen puntuaciones consistentemente altas no solo por su prosperidad económica (PIB), sino por sus altísimos niveles de **Apoyo Social** (confianza mutua), **baja Percepción de Corrupción** (confianza en las instituciones) y **Libertad para tomar decisiones**. Estos factores sociales son pilares de su bienestar.</p>
+            </div>
+        </div>
+        
+        <div class="faq-item">
+            <button class="faq-question">¿De dónde provienen los datos?</button>
+            <div class="faq-answer">
+                <p>La fuente principal es el **Informe Mundial de la Felicidad (World Happiness Report)**. Los datos de las encuestas (el "Score") provienen de la Encuesta Mundial de Gallup (Gallup World Poll), mientras que los datos de los factores (como PIB o Esperanza de Vida) provienen de fuentes como el Banco Mundial y la Organización Mundial de la Salud (OMS).</p>
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <button class="faq-question">¿Cuáles son los 5 factores de este dashboard?</button>
+            <div class="faq-answer">
+                <p>Los 5 factores que utilizamos en el gráfico radar son: <br>
+                    <strong>1. Apoyo Social:</strong> Tener a alguien en quien confiar.<br>
+                    <strong>2. Libertad para Elegir:</strong> Satisfacción con la libertad para decidir sobre la propia vida.<br>
+                    <strong>3. Corrupción Percibida:</strong> La percepción de corrupción en el gobierno y las empresas.<br>
+                    <strong>4. Generosidad:</strong> Haber donado dinero a la caridad recientemente.<br>
+                    <strong>5. Esperanza de Vida Saludable:</strong> Años de vida con buena salud.
+                </p>
+            </div>
+        </div>
+
+    </div>
+    <hr />
+</section>
+
+<section id="dashboard" class="page-section" style="display: none;">
+    <h2>📊 Dashboard de Felicidad Mundial</h2>
+    <p class="intro">
+    Explora el ranking completo de 143 naciones. Usa los filtros para ver los países con mayor, intermedio o menor puntaje de felicidad.
+    </p>
+
+    <div class="filter-buttons" role="group" aria-label="Filtros de países por nivel de felicidad">
+    <button class="active" data-filter="all" aria-pressed="true">Todos (143)</button>
+    <button data-filter="high" aria-pressed="false">Top 25 (Muy Felices)</button>
+    <button data-filter="middle" aria-pressed="false">Intermedios (Puestos 26-98)</button>
+    <button data-filter="low" aria-pressed="false">Menos Felices (Puestos 99-143)</button>
+    </div>
+
+    <div id="chart-container" style="width: 100%; max-width: 1000px; height: 500px; margin: 20px auto 40px auto; position: relative;">
+    <canvas id="happinessChart" aria-label="Gráfico de barras de puntuación de felicidad" role="img"></canvas>
+    </div>
+
+    <div class="kpi-container" aria-live="polite" aria-atomic="true">
+        <div class="kpi-card most-happy">
+            <h3>País Más Feliz (Puesto 1)</h3>
+            <p class="data">🇫🇮 Finlandia</p>
+            <p style="font-size: 1.2rem; margin: 5px 0 0 0;">Puntuación: 7.741</p>
+        </div>
+        <div class="kpi-card least-happy">
+            <h3>País Menos Feliz (Puesto 143)</h3>
+            <p class="data">🇦🇫 Afganistán</p>
+            <p style="font-size: 1.2rem; margin: 5px 0 0 0;">Puntuación: 1.721</p>
+        </div>
+        <div class="kpi-card colombia">
+            <h3>Colombia: Puesto Actual</h3>
+            <p class="data">🇨🇴 Puesto 55</p>
+            <p style="font-size: 1.2rem; margin: 5px 0 0 0;">Puntuación: 6.034</p>
+        </div>
+    </div>
+    <p class="conclusion" style="margin-top: 50px;">
+    Los países nórdicos lideran consistentemente la clasificación gracias a su fuerte cohesión social, baja corrupción, y robustos sistemas de bienestar. Por otro lado, la inestabilidad política, la guerra y la falta de apoyo social son factores determinantes en las puntuaciones más bajas.
+    </p>
+    
+    <hr />
+</section>
+
+<section id="top-10-happy" class="page-section" style="display: none;">
+    <h2>🏆 Top 10 Países Más Felices</h2>
+    <p>Estos países consistentemente demuestran los niveles más altos de bienestar, destacando en apoyo social, libertad y baja corrupción.</p>
+    <ol id="happy-list-container" class="ranking-list"></ol>
+    <hr />
+</section>
+
+<section id="top-10-sad" class="page-section" style="display: none;">
+    <h2>📉 Top 10 Países Menos Felices</h2>
+    <p>Estos países enfrentan los desafíos más significativos, a menudo relacionados con inestabilidad, pobreza y bajos niveles de apoyo social.</p>
+    <ol id="sad-list-container" class="ranking-list"></ol>
+    <hr />
+</section>
+
+
+<section id="map-section" class="page-section" style="display: none;">
+    <h2>🗺️ Mapa Interactivo de Felicidad Mundial</h2>
+    <p>
+    Visualiza la distribución de la felicidad por el mundo. La puntuación total del país se muestra al hacer clic en el marcador.
+    </p>
+    <div id="map" role="region" aria-label="Mapa interactivo de felicidad mundial"></div>
+    
+    <hr />
+</section>
+
+
+<section id="radar-section" class="page-section" style="display: none;">
+    <h2>📡 Comparación de Factores Clave de Felicidad</h2>
+    <p>
+    Utiliza el selector para elegir hasta 5 países y compara sus puntajes en los 5 factores de felicidad (Apoyo Social, Libertad, Corrupción, Generosidad y Esperanza de Vida).
+    </p>
+
+    <div id="countrySelectorContainer">
+        <select id="countrySelectMultiple" multiple size="10" aria-label="Selecciona países para el gráfico radar"></select>
+        <p style="font-size: 0.9rem; color: #64748b; text-align: center; margin-top: 10px; font-style: italic;">
+            * Consejo: Mantén presionada la tecla **Ctrl** (o **Cmd** en Mac) para seleccionar múltiples países.
+        </p>
+    </div>
+    <div id="radar-chart-container" style="width: 100%; max-width: 750px; height: 500px; margin: 0 auto 50px auto; position: relative;">
+    <canvas id="radarChart" aria-label="Gráfico radar de factores de felicidad" role="img"></canvas>
+    </div>
+    
+    <hr />
+</section>
+
+
+<section id="analysis-section" class="page-section" style="display: none;">
+    <h2>📈 Análisis de Factores de Felicidad</h2>
+    <p>La felicidad de una nación no es aleatoria; es el resultado de factores medibles. El Informe Mundial de la Felicidad identifica varios pilares clave que consistentemente explican por qué algunos países son más felices que otros.</p>
+    
+    <div class="analysis-grid">
+        <div class="analysis-card">
+            <img src="images/apoyo.jpeg" alt="Apoyo Social">
+            <h3>Apoyo Social</h3>
+            <p>Tener a alguien en quien confiar en momentos difíciles. Es un pilar de la resiliencia, la comunidad y la confianza interpersonal.</p>
+        </div>
+        <div class="analysis-card">
+            <img src="images/esperanza.jpeg" alt="Esperanza de Vida">
+            <h3>Esperanza de Vida Saludable</h3>
+            <p>No solo se trata de vivir más años, sino de vivir esos años con buena salud física y mental, lo que depende del sistema de salud y el bienestar general.</p>
+        </div>
+        <div class="analysis-card">
+            <img src="images/libertad.jpeg" alt="Libertad">
+            <h3>Libertad para Elegir</h3>
+            <p>La capacidad de tomar decisiones de vida propias, desde la carrera profesional hasta las creencias personales, sin coerción.</p>
+        </div>
+        <div class="analysis-card">
+            <img src="images/generosidad.png" alt="Generosidad">
+            <h3>Generosidad</h3>
+            <p>La propensión de los ciudadanos a donar a la caridad y ayudar a otros, lo cual se correlaciona fuertemente con una sociedad más prosocial y empática.</p>
+        </div>
+        <div class="analysis-card">
+            <img src="images/corrupcion.jpeg" alt="Corrupción">
+            <h3>Percepción de Corrupción</h3>
+            <p>La confianza en las instituciones. Una baja percepción de corrupción (una puntuación alta en este factor) en el gobierno y las empresas es vital.</p>
+        </div>
+    </div>
+    
+    <div class="analysis" style="margin-top: 40px;">
+        <p>
+            <strong>Conclusión:</strong> Los países más felices (como Finlandia y Dinamarca) no solo son ricos, sino que destacan consistentemente en <strong>Apoyo Social</strong>, <strong>Libertad</strong> y <strong>baja Corrupción</strong>. Los países en la parte baja de la lista (como Afganistán) sufren de inestabilidad, falta de apoyo social y alta corrupción, lo que impacta directamente la esperanza de vida y la capacidad de tomar decisiones.
+        </p>
+    </div>
+</section>
+
+<section id="data-table-section" class="page-section" style="display: none;">
+    <h2>📑 Tabla de Datos Completa</h2>
+    <p>Explora todos los datos brutos. Haz clic en los encabezados de las columnas (ej. "Score" o "Apoyo Social") para ordenar la tabla.</p>
+    
+    <div class="data-table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th class="sortable" data-sort-key="rank">Rank <span class="sort-icon"></span></th>
+                    <th class="sortable" data-sort-key="name">País <span class="sort-icon"></span></th>
+                    <th class="sortable" data-sort-key="score">Score <span class="sort-icon"></span></th>
+                    <th class="sortable" data-sort-key="factors.apoyoSocial">Apoyo Social <span class="sort-icon"></span></th>
+                    <th class="sortable" data-sort-key="factors.libertad">Libertad <span class="sort-icon"></span></th>
+                    <th class="sortable" data-sort-key="factors.corrupcion">Corrupción <span class="sort-icon"></span></th>
+                    <th class="sortable" data-sort-key="factors.generosidad">Generosidad <span class="sort-icon"></span></th>
+                    <th class="sortable" data-sort-key="factors.esperanzaVida">Esp. de Vida <span class="sort-icon"></span></th>
+                </tr>
+            </thead>
+            <tbody id="data-table-body"></tbody>
+        </table>
+    </div>
+    <hr />
+</section>
+
+</main>
+<footer>
+  <p>
+    Datos de la felicidad mundial ©️ 2024 | Fuente: World Happiness Report<br>
+    <strong>Integrantes:</strong> Diego Andrés Ràtiva Pérez y Egduer Alexander Ovalles Rojas
+  </p>
+</footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+// 1. **Datos de Países**
+// Se mantienen los datos originales.
+const allCountries = [
+{ name: "Finland", score: 7.741, rank: 1, group: "high", flag: "🇫🇮", latlng: [61.9241, 25.7482], factors: { apoyoSocial: 1.548, libertad: 0.889, corrupcion: 0.042, generosidad: 0.115, esperanzaVida: 0.743 } },
+{ name: "Denmark", score: 7.583, rank: 2, group: "high", flag: "🇩🇰", latlng: [56.2639, 9.5018], factors: { apoyoSocial: 1.618, libertad: 0.903, corrupcion: 0.161, generosidad: 0.243, esperanzaVida: 0.828 } },
+{ name: "Iceland", score: 7.525, rank: 3, group: "high", flag: "🇮🇸", latlng: [64.9631, -19.0208], factors: { apoyoSocial: 1.644, libertad: 0.972, corrupcion: 0.118, generosidad: 0.298, esperanzaVida: 0.899 } },
+{ name: "Sweden", score: 7.314, rank: 4, group: "high", flag: "🇸🇪", latlng: [60.1282, 18.6435], factors: { apoyoSocial: 1.567, libertad: 0.918, corrupcion: 0.177, generosidad: 0.277, esperanzaVida: 0.864 } },
+{ name: "Israel", score: 7.122, rank: 5, group: "high", flag: "🇮🇱", latlng: [31.0461, 34.8516], factors: { apoyoSocial: 1.455, libertad: 0.85, corrupcion: 0.082, generosidad: 0.261, esperanzaVida: 0.883 } },
+{ name: "Netherlands", score: 7.078, rank: 6, group: "high", flag: "🇳🇱", latlng: [52.1326, 5.2913], factors: { apoyoSocial: 1.505, libertad: 0.908, corrupcion: 0.299, generosidad: 0.32, esperanzaVida: 0.893 } },
+{ name: "Norway", score: 7.071, rank: 7, group: "high", flag: "🇳🇴", latlng: [60.472, 8.4689], factors: { apoyoSocial: 1.582, libertad: 0.957, corrupcion: 0.271, generosidad: 0.27, esperanzaVida: 0.887 } },
+{ name: "Luxembourg", score: 7.054, rank: 8, group: "high", flag: "🇱🇺", latlng: [49.8153, 6.1296], factors: { apoyoSocial: 1.596, libertad: 0.918, corrupcion: 0.316, generosidad: 0.263, esperanzaVida: 0.908 } },
+{ name: "Switzerland", score: 7.039, rank: 9, group: "high", flag: "🇨🇭", latlng: [46.8182, 8.2275], factors: { apoyoSocial: 1.526, libertad: 0.946, corrupcion: 0.263, generosidad: 0.292, esperanzaVida: 0.927 } },
+{ name: "Australia", score: 7.019, rank: 10, group: "high", flag: "🇦🇺", latlng: [-25.2744, 133.7751], factors: { apoyoSocial: 1.592, libertad: 0.914, corrupcion: 0.361, generosidad: 0.33, esperanzaVida: 0.935 } },
+{ name: "New Zealand", score: 7.017, rank: 11, group: "high", flag: "🇳🇿", latlng: [-40.9006, 174.886], factors: { apoyoSocial: 1.601, libertad: 0.949, corrupcion: 0.351, generosidad: 0.365, esperanzaVida: 0.913 } },
+{ name: "Costa Rica", score: 6.952, rank: 12, group: "high", flag: "🇨🇷", latlng: [9.7489, -83.7534], factors: { apoyoSocial: 1.441, libertad: 0.915, corrupcion: 0.096, generosidad: 0.144, esperanzaVida: 0.817 } },
+{ name: "Austria", score: 6.901, rank: 13, group: "high", flag: "🇦🇹", latlng: [47.5162, 14.5501], factors: { apoyoSocial: 1.475, libertad: 0.908, corrupcion: 0.2, generosidad: 0.212, esperanzaVida: 0.891 } },
+{ name: "Ireland", score: 6.838, rank: 14, group: "high", flag: "🇮🇪", latlng: [53.4129, -8.2439], factors: { apoyoSocial: 1.52, libertad: 0.932, corrupcion: 0.316, generosidad: 0.295, esperanzaVida: 0.907 } },
+{ name: "Germany", score: 6.7, rank: 15, group: "high", flag: "🇩🇪", latlng: [51.1657, 10.4515], factors: { apoyoSocial: 1.474, libertad: 0.88, corrupcion: 0.265, generosidad: 0.282, esperanzaVida: 0.874 } },
+{ name: "Belgium", score: 6.697, rank: 16, group: "high", flag: "🇧🇪", latlng: [50.5039, 4.4699], factors: { apoyoSocial: 1.462, libertad: 0.888, corrupcion: 0.21, generosidad: 0.221, esperanzaVida: 0.894 } },
+{ name: "Canada", score: 6.595, rank: 17, group: "high", flag: "🇨🇦", latlng: [56.1304, -106.3468], factors: { apoyoSocial: 1.582, libertad: 0.938, corrupcion: 0.308, generosidad: 0.321, esperanzaVida: 0.896 } },
+{ name: "Czechia", score: 6.592, rank: 18, group: "high", flag: "🇨🇿", latlng: [49.8175, 15.473], factors: { apoyoSocial: 1.489, libertad: 0.86, corrupcion: 0.036, generosidad: 0.106, esperanzaVida: 0.809 } },
+{ name: "Lithuania", score: 6.718, rank: 19, group: "high", flag: "🇱🇹", latlng: [55.1694, 23.8813], factors: { apoyoSocial: 1.548, libertad: 0.889, corrupcion: 0.042, generosidad: 0.115, esperanzaVida: 0.743 } },
+{ name: "United Kingdom", score: 6.714, rank: 20, group: "high", flag: "🇬🇧", latlng: [55.3781, -3.436], factors: { apoyoSocial: 1.496, libertad: 0.844, corrupcion: 0.282, generosidad: 0.348, esperanzaVida: 0.814 } },
+{ name: "Slovenia", score: 6.694, rank: 21, group: "high", flag: "🇸🇮", latlng: [46.1512, 14.9955], factors: { apoyoSocial: 1.535, libertad: 0.89, corrupcion: 0.073, generosidad: 0.132, esperanzaVida: 0.861 } },
+{ name: "United Arab Emirates", score: 6.592, rank: 22, group: "high", flag: "🇦🇪", latlng: [23.4241, 53.8478], factors: { apoyoSocial: 1.181, libertad: 0.971, corrupcion: 0.262, generosidad: 0.283, esperanzaVida: 0.825 } },
+{ name: "Singapore", score: 6.587, rank: 23, group: "high", flag: "🇸🇬", latlng: [1.3521, 103.8198], factors: { apoyoSocial: 1.3, libertad: 0.911, corrupcion: 0.489, generosidad: 0.264, esperanzaVida: 0.996 } },
+{ name: "Taiwan Province of China", score: 6.586, rank: 24, group: "high", flag: "🇹🇼", latlng: [23.6978, 120.9605], factors: { apoyoSocial: 1.42, libertad: 0.83, corrupcion: 0.106, generosidad: 0.175, esperanzaVida: 0.914 } },
+{ name: "Uruguay", score: 6.582, rank: 25, group: "high", flag: "🇺🇾", latlng: [-32.5228, -55.7658], factors: { apoyoSocial: 1.459, libertad: 0.869, corrupcion: 0.172, generosidad: 0.171, esperanzaVida: 0.748 } },
+{ name: "Saudi Arabia", score: 6.485, rank: 26, group: "middle", flag: "🇸🇦", latlng: [23.8859, 45.0792], factors: { apoyoSocial: 1.265, libertad: 0.944, corrupcion: 0.144, generosidad: 0.222, esperanzaVida: 0.763 } },
+{ name: "France", score: 6.478, rank: 27, group: "middle", flag: "🇫🇷", latlng: [46.6034, 1.8883], factors: { apoyoSocial: 1.472, libertad: 0.822, corrupcion: 0.183, generosidad: 0.098, esperanzaVida: 0.908 } },
+{ name: "Guatemala", score: 6.435, rank: 28, group: "middle", flag: "🇬🇹", latlng: [15.7835, -90.2308], factors: { apoyoSocial: 1.196, libertad: 0.9, corrupcion: 0.205, generosidad: 0.241, esperanzaVida: 0.717 } },
+{ name: "Kuwait", score: 6.406, rank: 29, group: "middle", flag: "🇰🇼", latlng: [29.3759, 47.9774], factors: { apoyoSocial: 1.263, libertad: 0.852, corrupcion: 0.138, generosidad: 0.22, esperanzaVida: 0.823 } },
+{ name: "Qatar", score: 6.375, rank: 30, group: "middle", flag: "🇶🇦", latlng: [25.3548, 51.1839], factors: { apoyoSocial: 1.313, libertad: 0.888, corrupcion: 0.168, generosidad: 0.225, esperanzaVida: 0.804 } },
+{ name: "Spain", score:6.354, rank: 31, group: "middle", flag: "🇪🇸", latlng: [40.4637, -3.7492], factors: { apoyoSocial: 1.484, libertad: 0.832, corrupcion: 0.08, generosidad: 0.153, esperanzaVida: 0.903 } },
+{ name: "Italy", score: 6.324, rank: 32, group: "middle", flag: "🇮🇹", latlng: [41.8719, 12.5674], factors: { apoyoSocial: 1.488, libertad: 0.854, corrupcion: 0.03, generosidad: 0.158, esperanzaVida: 0.946 } },
+{ name: "Poland", score: 6.318, rank: 33, group: "middle", flag: "🇵🇱", latlng: [51.9194, 19.1451], factors: { apoyoSocial: 1.42, libertad: 0.843, corrupcion: 0.063, generosidad: 0.144, esperanzaVida: 0.795 } },
+{ name: "Brazil", score: 6.295, rank: 34, group: "middle", flag: "🇧🇷", latlng: [-14.235, -51.9253], factors: { apoyoSocial: 1.33, libertad: 0.842, corrupcion: 0.067, generosidad: 0.157, esperanzaVida: 0.684 } },
+{ name: "El Salvador", score: 6.263, rank: 35, group: "middle", flag: "🇸🇻", latlng: [13.7942, -88.8965], factors: { apoyoSocial: 1.211, libertad: 0.881, corrupcion: 0.167, generosidad: 0.144, esperanzaVida: 0.734 } },
+{ name: "Estonia", score: 6.255, rank: 36, group: "middle", flag: "🇪🇪", latlng: [58.5953, 25.0136], factors: { apoyoSocial: 1.528, libertad: 0.885, corrupcion: 0.209, generosidad: 0.151, esperanzaVida: 0.83 } },
+{ name: "Panama", score: 6.239, rank: 37, group: "middle", flag: "🇵🇦", latlng: [8.538, -80.7821], factors: { apoyoSocial: 1.406, libertad: 0.893, corrupcion: 0.078, generosidad: 0.141, esperanzaVida: 0.788 } },
+{ name: "Chile", score: 6.234, rank: 38, group: "middle", flag: "🇨🇱", latlng: [-35.6751, -71.543], factors: { apoyoSocial: 1.319, libertad: 0.89, corrupcion: 0.056, generosidad: 0.127, esperanzaVida: 0.888 } },
+{ name: "Kosovo", score: 6.221, rank: 39, group: "middle", flag: "🇽🇰", latlng: [42.6026, 20.903], factors: { apoyoSocial: 1.323, libertad: 0.898, corrupcion: 0.022, generosidad: 0.262, esperanzaVida: 0.675 } },
+{ name: "Nicaragua", score: 6.213, rank: 40, group: "middle", flag: "🇳🇮", latlng: [12.8654, -85.2072], factors: { apoyoSocial: 1.275, libertad: 0.874, corrupcion: 0.2, generosidad: 0.2, esperanzaVida: 0.737 } },
+{ name: "Slovakia", score: 6.198, rank: 41, group: "middle", flag: "🇸🇰", latlng: [48.669, 19.699], factors: { apoyoSocial: 1.443, libertad: 0.796, corrupcion: 0.021, generosidad: 0.153, esperanzaVida: 0.819 } },
+{ name: "Romania", score: 6.179, rank: 42, group: "middle", flag: "🇷🇴", latlng: [45.9432, 24.9668], factors: { apoyoSocial: 1.35, libertad: 0.824, corrupcion: 0.001, generosidad: 0.085, esperanzaVida: 0.789 } },
+{ name: "Japan", score: 6.172, rank: 43, group: "middle", flag: "🇯🇵", latlng: [36.2048, 138.2529], factors: { apoyoSocial: 1.436, libertad: 0.873, corrupcion: 0.2, generosidad: 0.16, esperanzaVida: 1.031 } },  
+{ name: "Cyprus", score: 6.159, rank: 44, group: "middle", flag: "🇨🇾", latlng: [35.1264, 33.4299], factors: { apoyoSocial: 1.346, libertad: 0.811, corrupcion: 0.043, generosidad: 0.174, esperanzaVida: 0.796 } },
+{ name: "Portugal", score: 6.145, rank: 45, group: "middle", flag: "🇵🇹", latlng: [39.3999, -8.2245], factors: { apoyoSocial: 1.322, libertad: 0.906, corrupcion: 0.016, generosidad: 0.095, esperanzaVida: 0.904 } },
+{ name: "Argentina", score: 6.025, rank: 46, group: "middle", flag: "🇦🇷", latlng: [-38.4161, -63.6167], factors: { apoyoSocial: 1.332, libertad: 0.881, corrupcion: 0.071, generosidad: 0.114, esperanzaVida: 0.797 } },
+{ name: "Malta", score: 6.021, rank: 47, group: "middle", flag: "🇲🇹", latlng: [35.9375, 14.3754], factors: { apoyoSocial: 1.332, libertad: 0.908, corrupcion: 0.151, generosidad: 0.177, esperanzaVida: 0.884 } },
+{ name: "South Korea", score: 6.02, rank: 48, group: "middle", flag: "🇰🇷", latlng: [35.9078, 127.7669], factors: { apoyoSocial: 1.219, libertad: 0.781, corrupcion: 0.036, generosidad: 0.188, esperanzaVida: 0.955 } },
+{ name: "Thailand", score: 6.016, rank: 50, group: "middle", flag: "🇹🇭", latlng: [15.870, 100.992], factors: { apoyoSocial: 1.409, libertad: 0.904, corrupcion: 0.027, generosidad: 0.294, esperanzaVida: 0.767 } },
+{ name:'Bolivia', score:6.056, rank:51, group:'middle', flag:'🇧🇴', latlng:[-16.2902,-63.5887], factors:{ apoyoSocial:1.209, libertad:0.827, corrupcion:0.096, generosidad:0.189, esperanzaVida:0.671 } },
+{ name:'Moldova', score:6.053, rank:52, group:'middle', flag:'🇲🇩', latlng:[47.4116,28.3699], factors:{ apoyoSocial:1.318, libertad:0.866, corrupcion:0.013, generosidad:0.122, esperanzaVida:0.739 } },
+{ name:'Paraguay', score:6.042, rank:53, group:'middle', flag:'🇵🇾', latlng:[-23.4425,-58.4438], factors:{ apoyoSocial:1.378, libertad:0.904, corrupcion:0.075, generosidad:0.21, esperanzaVida:0.693 } },
+{ name:'Peru', score:6.038, rank:54, group:'middle', flag:'🇵🇪', latlng:[-9.19,-75.0152], factors:{ apoyoSocial:1.242, libertad:0.86, corrupcion:0.06, generosidad:0.143, esperanzaVida:0.738 } },
+{ name:'Colombia', score:6.034, rank:55, group:'middle', flag:'🇨🇴', latlng:[4.5709,-74.2973], factors:{ apoyoSocial:1.258, libertad:0.845, corrupcion:0.04, generosidad:0.196, esperanzaVida:0.699 } },
+{ name:'Ecuador', score:6.028, rank:56, group:'middle', flag:'🇪🇨', latlng:[-1.8312,-78.1834], factors:{ apoyoSocial:1.239, libertad:0.904, corrupcion:0.101, generosidad:0.144, esperanzaVida:0.749 } },
+{ name:'Mauritius', score:6.023, rank:57, group:'middle', flag:'🇲🇺', latlng:[-20.3484,57.5522], factors:{ apoyoSocial:1.253, libertad:0.878, corrupcion:0.063, generosidad:0.163, esperanzaVida:0.77 } },
+{ name:'Vietnam', score:6.016, rank:58, group:'middle', flag:'🇻🇳', latlng:[14.0583,108.2772], factors:{ apoyoSocial:1.283, libertad:0.832, corrupcion:0.073, generosidad:0.234, esperanzaVida:0.746 } },
+{ name:'Russia', score:5.977, rank:59, group:'middle', flag:'🇷🇺', latlng:[61.524,105.3188], factors:{ apoyoSocial:1.441, libertad:0.734, corrupcion:0.215, generosidad:0.057, esperanzaVida:0.686 } },
+{ name:'Honduras', score:5.94, rank:60, group:'middle', flag:'🇭🇳', latlng:[15.2,-86.2419], factors:{ apoyoSocial:1.213, libertad:0.842, corrupcion:0.069, generosidad:0.257, esperanzaVida:0.636 } },
+{ name:'Philippines', score:5.935, rank:61, group:'middle', flag:'🇵🇭', latlng:[12.8797,121.774], factors:{ apoyoSocial:1.156, libertad:0.893, corrupcion:0.101, generosidad:0.235, esperanzaVida:0.643 } },
+{ name:'Serbia', score:5.895, rank:62, group:'middle', flag:'🇷🇸', latlng:[44.0165,21.0059], factors:{ apoyoSocial:1.378, libertad:0.81, corrupcion:0.024, generosidad:0.187, esperanzaVida:0.768 } },
+{ name:'Bosnia and Herzegovina', score:5.877, rank:63, group:'middle', flag:'🇧🇦', latlng:[43.9159,17.6791], factors:{ apoyoSocial:1.346, libertad:0.782, corrupcion:0.007, generosidad:0.155, esperanzaVida:0.781 } },
+{ name:'Dominican Republic', score:5.87, rank:64, group:'middle', flag:'🇩🇴', latlng:[18.7357,-70.1627], factors:{ apoyoSocial:1.254, libertad:0.864, corrupcion:0.151, generosidad:0.198, esperanzaVida:0.697 } },
+{ name:'Samoa', score:5.86, rank:65, group:'middle', flag:'🇼🇸', latlng:[-13.759,172.1046], factors:{ apoyoSocial:1.258, libertad:0.925, corrupcion:0.096, generosidad:0.323, esperanzaVida:0.749 } },
+{ name:'Uzbekistan', score:5.856, rank:66, group:'middle', flag:'🇺🇿', latlng:[41.3775,64.5853], factors:{ apoyoSocial:1.383, libertad:0.865, corrupcion:0.041, generosidad:0.251, esperanzaVida:0.696 } },
+{ name:'Bulgaria', score:5.85, rank:67, group:'middle', flag:'🇧🇬', latlng:[42.7339,25.4858], factors:{ apoyoSocial:1.432, libertad:0.816, corrupcion:0.02, generosidad:0.089, esperanzaVida:0.796 } },
+{ name:'Croatia', score:5.845, rank:68, group:'middle', flag:'🇭🇷', latlng:[45.1,15.2], factors:{ apoyoSocial:1.396, libertad:0.829, corrupcion:0.076, generosidad:0.147, esperanzaVida:0.816 } },
+{ name:'Jamaica', score:5.842, rank:69, group:'middle', flag:'🇯🇲', latlng:[18.1096,-77.2975], factors:{ apoyoSocial:1.352, libertad:0.867, corrupcion:0.085, generosidad:0.231, esperanzaVida:0.696 } },
+{ name:'Hong Kong', score:5.832, rank:70, group:'middle', flag:'🇭🇰', latlng:[22.3027,114.1747], factors:{ apoyoSocial:1.282, libertad:0.794, corrupcion:0.301, generosidad:0.156, esperanzaVida:0.805 } },
+{ name:'Mexico', score:5.843, rank:71, group:'middle', flag: '🇲🇽', latlng:[23.6345,-102.5528], factors:{ apoyoSocial:1.255, libertad:0.865, corrupcion:0.149, generosidad:0.184, esperanzaVida:0.735 } },
+{ name:'Belarus', score:5.818, rank:72, group:'middle', flag:'🇧🇾', latlng:[53.7098,27.9534], factors:{ apoyoSocial:1.439, libertad:0.793, corrupcion:0.048, generosidad:0.092, esperanzaVida:0.705 } },
+{ name:'Malaysia', score:5.818, rank:73, group:'middle', flag:'🇲🇾', latlng:[4.2105,101.9758], factors:{ apoyoSocial:1.295, libertad:0.867, corrupcion:0.029, generosidad:0.254, esperanzaVida:0.748 } },
+{ name:'Bangladesh', score:5.819, rank:74, group:'middle', flag:'🇧🇩', latlng:[23.685,90.3563], factors:{ apoyoSocial:1.263, libertad:0.926, corrupcion:0.136, generosidad:0.215, esperanzaVida:0.706 } },
+{ name:'Greece', score:5.801, rank:75, group:'middle', flag:'🇬🇷', latlng:[39.0742,21.8243], factors:{ apoyoSocial:1.414, libertad:0.848, corrupcion:0.044, generosidad:0.0, esperanzaVida:0.855 } },
+{ name:'Montenegro', score:5.786, rank:77, group:'middle', flag:'🇲🇪', latlng:[42.7087,19.3744], factors:{ apoyoSocial:1.334, libertad:0.873, corrupcion:0.09, generosidad:0.142, esperanzaVida:0.744 } },
+{ name:'Turkey', score:5.783, rank:78, group:'middle', flag:'🇹🇷', latlng:[38.9637,35.2433], factors:{ apoyoSocial:1.253, libertad:0.729, corrupcion:0.046, generosidad:0.069, esperanzaVida:0.777 } },
+{ name:'Venezuela', score:5.77, rank:79, group:'middle', flag:'🇻🇪', latlng:[6.4238,-66.5897], factors:{ apoyoSocial:1.27, libertad:0.831, corrupcion:0.05, generosidad:0.068, esperanzaVida:0.665 } },
+{ name:'Jordan', score:5.756, rank:80, group:'middle', flag:'🇯🇴', latlng:[30.5852,36.2384], factors:{ apoyoSocial:1.249, libertad:0.802, corrupcion:0.136, generosidad:0.143, esperanzaVida:0.744 } },
+{ name:'Algeria', score:5.735, rank:81, group:'middle', flag:'🇩🇿', latlng:[28.0339,1.6596], factors:{ apoyoSocial:1.263, libertad:0.801, corrupcion:0.112, generosidad:0.093, esperanzaVida:0.755 } },
+{ name:'Morocco', score:5.727, rank:82, group:'middle', flag:'🇲🇦', latlng:[31.7917,-7.0926], factors:{ apoyoSocial:1.157, libertad:0.807, corrupcion:0.08, generosidad:0.047, esperanzaVida:0.716 } },
+{ name:'China', score:5.719, rank:83, group:'middle', flag:'🇨🇳', latlng:[35.8617,104.1954], factors:{ apoyoSocial:1.378, libertad:0.778, corrupcion:0.127, generosidad:0.147, esperanzaVida:0.785 } },
+{ name:'North Macedonia', score:5.706, rank:84, group:'middle', flag:'🇲🇰', latlng:[41.6086,21.7453], factors:{ apoyoSocial:1.346, libertad:0.808, corrupcion:0.042, generosidad:0.169, esperanzaVida:0.774 } },
+{ name:'Libya', score:5.701, rank:85, group:'middle', flag:'🇱🇾', latlng:[26.3351,17.2283], factors:{ apoyoSocial:1.287, libertad:0.856, corrupcion:0.112, generosidad:0.144, esperanzaVida:0.655 } },
+{ name:'Indonesia', score:5.669, rank:86, group:'middle', flag:'🇮🇩', latlng:[-0.7893,113.9213], factors:{ apoyoSocial:1.187, libertad:0.908, corrupcion:0.016, generosidad:0.435, esperanzaVida:0.697 } },
+{ name:'Gambia', score:5.656, rank:87, group:'middle', flag:'🇬🇲', latlng:[13.4432,-15.3101], factors:{ apoyoSocial:1.166, libertad:0.85, corrupcion:0.08, generosidad:0.222, esperanzaVida:0.569 } },
+{ name:'Niger', score:5.632, rank:88, group:'middle', flag:'🇳🇪', latlng:[17.6078,8.0817], factors:{ apoyoSocial:1.192, libertad:0.838, corrupcion:0.082, generosidad:0.251, esperanzaVida:0.457 } },
+{ name:'Albania', score:5.627, rank:89, group:'middle', flag:'🇦🇱', latlng:[41.1533,20.1683], factors:{ apoyoSocial:1.309, libertad:0.835, corrupcion:0.047, generosidad:0.134, esperanzaVida:0.814 } },
+{ name:'Sierra Leone', score:5.605, rank:90, group:'middle', flag:'🇸🇱', latlng:[8.4605,-11.7799], factors:{ apoyoSocial:1.275, libertad:0.808, corrupcion:0.063, generosidad:0.27, esperanzaVida:0.495 } },
+{ name:'Cameroon', score:5.602, rank:91, group:'middle', flag:'🇨🇲', latlng:[7.3697,12.3547], factors:{ apoyoSocial:1.293, libertad:0.797, corrupcion:0.019, generosidad:0.265, esperanzaVida:0.654 } },
+{ name:'Cambodia', score:5.6, rank:95, group:'middle', flag:'🇰🇭', latlng:[12.5657,104.991], factors:{ apoyoSocial:1.199, libertad:0.939, corrupcion:0.069, generosidad:0.323, esperanzaVida:0.606 } },
+{ name:'Ghana', score:5.597, rank:96, group:'middle', flag:'🇬🇭', latlng:[7.9465,-1.0232], factors:{ apoyoSocial:1.185, libertad:0.839, corrupcion:0.029, generosidad:0.225, esperanzaVida:0.592 } },
+{ name:'Kenya', score:5.594, rank:97, group:'middle', flag:'🇰🇪', latlng:[-0.0236,37.9062], factors:{ apoyoSocial:1.256, libertad:0.819, corrupcion:0.059, generosidad:0.252, esperanzaVida:0.59 } },
+{ name:'Myanmar', score:5.574, rank:98, group:'middle', flag:'🇲🇲', latlng:[21.9162,95.956], factors:{ apoyoSocial:1.164, libertad:0.819, corrupcion:0.208, generosidad:0.456, esperanzaVida:0.595 } },
+{ name:'Ukraine', score:5.559, rank:99, group:'low', flag:'🇺🇦', latlng:[48.3794,31.1656], factors:{ apoyoSocial:1.326, libertad:0.714, corrupcion:0.01, generosidad:0.127, esperanzaVida:0.651 } },
+{ name:'Egypt', score:5.537, rank:100, group:'low', flag:'🇪🇬', latlng:[26.8206,30.8025], factors:{ apoyoSocial:1.242, libertad:0.801, corrupcion:0.083, generosidad:0.112, esperanzaVida:0.689 } },
+{ name:'Iran', score:5.533, rank:101, group:'low', flag:'🇮🇷', latlng:[32.4279,53.688], factors:{ apoyoSocial:1.232, libertad:0.72, corrupcion:0.049, generosidad:0.084, esperanzaVida:0.706 } },
+{ name:'Uganda', score:5.527, rank:102, group:'low', flag:'🇺🇬', latlng:[1.3733,32.2903], factors:{ apoyoSocial:1.174, libertad:0.889, corrupcion:0.074, generosidad:0.252, esperanzaVida:0.513 } },
+{ name:'Laos', score:5.514, rank:104, group:'low', flag:'🇱🇦', latlng:[19.8563,102.4955], factors:{ apoyoSocial:1.22, libertad:0.898, corrupcion:0.144, generosidad:0.256, esperanzaVida:0.616 } },
+{ name:'Tanzania', score:5.485, rank:106, group:'low', flag:'🇹🇿', latlng:[-6.369,34.8888], factors:{ apoyoSocial:1.085, libertad:0.736, corrupcion:0.087, generosidad:0.271, esperanzaVida:0.499 } },
+{ name:'Madagascar', score:5.27, rank:119, group:'low', flag:'🇲🇬', latlng:[-18.7669,46.8691], factors:{ apoyoSocial:1.147, libertad:0.763, corrupcion:0.09, generosidad:0.169, esperanzaVida:0.468 } },
+{ name:'Ethiopia', score:5.267, rank:120, group:'low', flag:'🇪🇹', latlng:[9.145,40.4897], factors: { apoyoSocial:1.072, libertad:0.851, corrupcion:0.087, generosidad:0.22, esperanzaVida:0.532 } },
+{ name:'Mauritania', score:5.252, rank:121, group:'low', flag:'🇲🇷', latlng:[21.0079,-10.9408], factors: { apoyoSocial:1.199, libertad:0.59, corrupcion:0.129, generosidad:0.26, esperanzaVida:0.467 } },
+{ name:'Djibouti', score:5.237, rank:122, group:'low', flag:'🇩🇯', latlng:[11.8251,42.5903], factors: { apoyoSocial:1.078, libertad:0.72, corrupcion:0.138, generosidad:0.244, esperanzaVida:0.497 } },
+{ name:'South Sudan', score:5.236, rank:123, group:'low', flag:'🇸🇸', latlng:[6.877,31.307], factors: { apoyoSocial:0.912, libertad:0.607, corrupcion:0.101, generosidad:0.22, esperanzaVida:0.295 } },
+{ name:'Senegal', score:5.235, rank:124, group:'low', flag:'🇸🇳', latlng:[14.4974,-14.4524], factors: { apoyoSocial:1.206, libertad:0.803, corrupcion:0.092, generosidad:0.23, esperanzaVida:0.505 } },
+{ name:'Rwanda', score:5.234, rank:125, group:'low', flag:'🇷🇼', latlng:[-1.9403,29.8739], factors: { apoyoSocial:1.08, libertad:0.838, corrupcion:0.192, generosidad:0.22, esperanzaVida:0.499 } },
+{ name:'Guinea', score:5.227, rank:126, group:'low', flag:'🇬🇳', latlng:[9.9456,-9.6966], factors: { apoyoSocial:1.102, libertad:0.74, corrupcion:0.063, generosidad:0.222, esperanzaVida:0.407 } },
+{ name:'Togo', score:5.221, rank:127, group:'low', flag:'🇹🇬', latlng:[8.6195,0.8248], factors: { apoyoSocial:1.03, libertad:0.788, corrupcion:0.075, generosidad:0.203, esperanzaVida:0.479 } },
+{ name:'Lesotho', score:5.128, rank:142, group:'low', flag:'🇱🇸', latlng:[-29.61,28.2336], factors:{ apoyoSocial:1.042, libertad:0.719, corrupcion:0.095, generosidad:0.136, esperanzaVida:0.417 } },
+{ name:'Afghanistan', score:1.721, rank:143, group:'low', flag:'🇦🇫', latlng:[33.9391,67.71], factors:{ apoyoSocial:0.927, libertad:0.682, corrupcion:0.036, generosidad:0.191, esperanzaVida:0.418 } },
+{ name:'Lebanon', score:5.12, rank:144, group:'low', flag:'🇱🇧', latlng:[33.8547,35.8623], factors:{ apoyoSocial:1.176, libertad:0.773, corrupcion:0.033, generosidad:0.145, esperanzaVida:0.721 } },
+{ name:'Syria', score:5.113, rank:145, group:'low', flag:'🇸🇾', latlng:[34.8021,38.9968], factors:{ apoyoSocial:1.125, libertad:0.43, corrupcion:0.103, generosidad:0.151, esperanzaVida:0.463 } },
+{ name:'Somalia', score:5.113, rank:146, group:'low', flag:'🇸🇴', latlng:[5.1521,46.1996], factors:{ apoyoSocial:0.917, libertad:0.662, corrupcion:0.139, generosidad:0.197, esperanzaVida:0.29 } }
+];
+
+// Colores base (mejorados para contraste en el radar)
+const BASE_COLORS = [
+    'rgba(37, 99, 235, 1)',   // Azul Oscuro (Primary)
+    'rgba(249, 115, 22, 1)',  // Naranja (Secondary)
+    'rgba(22, 163, 74, 1)',   // Verde Esmeralda
+    'rgba(147, 51, 234, 1)',  // Morado
+    'rgba(234, 179, 8, 1)',   // Amarillo Mostaza
+    'rgba(236, 72, 153, 1)',  // Rosa
+    'rgba(100, 116, 139, 1)', // Gris
+];
+
+// Función para generar un color único para el radar
+let colorIndex = 0;
+const getColor = (countryName) => {
+    // Intentar asignar un color predefinido para los primeros 3
+    if (countryName === "Finland") return BASE_COLORS[0];
+    if (countryName === "Denmark") return BASE_COLORS[1];
+    if (countryName === "Iceland") return BASE_COLORS[2];
+    
+    // Si no es uno de los 3, usar la rotación del arreglo
+    const color = BASE_COLORS[colorIndex % BASE_COLORS.length];
+    colorIndex++;
+    return color;
+};
+
+// Función para obtener el color del grupo para el gráfico de barras y el mapa
+function getGroupColor(group) {
+    switch (group) {
+        case 'high': return '#16a34a'; // Verde Oscuro
+        case 'middle': return '#f97316'; // Naranja
+        case 'low': return '#dc2626'; // Rojo
+        default: return '#64748b'; // Gris
+    }
+}
+
+
+// 2. **Gráfico de Barras de Felicidad (Con Data Labels)**
+const happinessChart = document.getElementById('happinessChart');
+let chartInstance;
+
+function renderChart(filter) {
+    if (chartInstance) {
+        chartInstance.destroy();
+    }
+    
+    // Filtrar países
+    const filteredCountries = allCountries.filter(country => {
+        if (filter === 'high') return country.rank <= 25;
+        if (filter === 'middle') return country.rank > 25 && country.rank < 99;
+        if (filter === 'low') return country.rank >= 99;
+        return true;
+    }).sort((a, b) => b.score - a.score);
+
+    const labels = filteredCountries.map(c => `${c.flag} P${c.rank} ${c.name}`);
+    const scores = filteredCountries.map(c => c.score);
+    const backgroundColors = filteredCountries.map(c => getGroupColor(c.group));
+
+    chartInstance = new Chart(happinessChart, {
+        type: 'bar',
+        // Se registra el plugin aquí
+        plugins: [ChartDataLabels],
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Puntuación de Felicidad',
+                data: scores,
+                backgroundColor: backgroundColors,
+                borderColor: backgroundColors.map(color => color.replace(/[^,]+(?=\))/, '1')),
+                borderWidth: 1,
+                borderRadius: 5
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            indexAxis: 'y', // Barras horizontales
+            plugins: {
+                legend: { display: false },
+                title: {
+                    display: true,
+                    text: `Puntuaciones de Felicidad (${filter === 'all' ? 'Todos' : filter.charAt(0).toUpperCase() + filter.slice(1)})`,
+                    font: { size: 18, weight: 'bold' },
+                    color: '#2563eb'
+                },
+                // (MODIFICACIÓN: Números de la gráfica ocultos)
+                datalabels: {
+                    display: false // Con esto se ocultan los números
+                }
+            },
+            scales: {
+                x: {
+                    title: {
+                        display: true,
+                        text: 'Puntuación de Felicidad (0-10)',
+                        color: '#475569'
+                    },
+                    beginAtZero: true,
+                    max: 8.5
+                },
+                y: {
+                    grid: { display: false }
+                }
+            }
+        }
+    });
+}
+
+const filterButtons = document.querySelectorAll('.filter-buttons button');
+filterButtons.forEach(button => {
+    button.addEventListener('click', function() {
+        filterButtons.forEach(btn => btn.classList.remove('active'));
+        this.classList.add('active');
+        filterButtons.forEach(btn => btn.setAttribute('aria-pressed', 'false'));
+        this.setAttribute('aria-pressed', 'true');
+
+        const filter = this.getAttribute('data-filter');
+        renderChart(filter);
+    });
+});
+// NO renderizar el gráfico al inicio, esperar al clic en la pestaña
+// renderChart('all');
+
+
+// 3. **Mapa Interactivo (Leaflet con Leyenda)**
+let map;
+let mapInitialized = false; // Bandera para saber si el mapa ya se creó
+
+function initializeMap() {
+    // Evita que el mapa se reinicie si ya está inicializado
+    if (mapInitialized) {
+        // En su lugar, solo se asegura de que el tamaño sea correcto
+        map.invalidateSize();
+        return;
+    }
+    
+    const initialLatlng = [4.5709, -74.2973];
+    const initialZoom = 3;
+
+    map = L.map('map').setView(initialLatlng, initialZoom);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '© OpenStreetMap contributors | Datos: Informe de Felicidad 2024'
+    }).addTo(map);
+
+    // Añadir marcadores
+    allCountries.forEach(country => {
+        const color = getGroupColor(country.group);
+
+        L.circleMarker(country.latlng, {
+            radius: 7,
+            fillColor: color,
+            color: '#000',
+            weight: 1,
+            opacity: 1,
+            fillOpacity: 0.8
+        }).addTo(map)
+        .bindPopup(`<b>${country.flag} ${country.name}</b><br>Puesto: ${country.rank}<br>Puntuación: <b>${country.score}</b>`);
+    });
+    
+    // AÑADIR LEYENDA (MEJORA DE DETALLE)
+    const legend = L.control({ position: 'bottomright' });
+
+    legend.onAdd = function (map) {
+        const div = L.DomUtil.create('div', 'info legend'),
+            groups = ['Más Felices', 'Intermedios', 'Menos Felices'],
+            colors = ['#16a34a', '#f97316', '#dc2626'];
+
+        div.innerHTML += '<h4>Nivel de Felicidad</h4>';
+
+        for (let i = 0; i < groups.length; i++) {
+            div.innerHTML +=
+                '<i style="background:' + colors[i] + '"></i> ' + groups[i] + '<br>';
+        }
+
+        return div;
+    };
+
+    legend.addTo(map);
+    mapInitialized = true; // Marcar como inicializado
+}
+
+// NO inicializar el mapa aquí al cargar, esperar al clic.
+
+
+// 4. **Gráfico Radar (Chart.js)**
+const radarChart = document.getElementById('radarChart');
+let radarChartInstance;
+const countrySelectMultiple = document.getElementById('countrySelectMultiple');
+
+// Generar dinámicamente las opciones del select
+function populateCountrySelect() {
+    allCountries.sort((a, b) => a.rank - b.rank).forEach(country => {
+        const option = document.createElement('option');
+        option.value = country.name;
+        option.textContent = `${country.flag} Puesto ${country.rank}: ${country.name}`;
+        
+        // Seleccionar por defecto a Finlandia, Dinamarca, Islandia
+        if (country.name === "Finland" || country.name === "Denmark" || country.name === "Iceland") {
+            option.selected = true;
+        }
+
+        countrySelectMultiple.appendChild(option);
+    });
+}
+populateCountrySelect();
+
+// Función de actualización del gráfico radar
+function updateRadarChart() {
+    if (radarChartInstance) {
+        radarChartInstance.destroy();
+    }
+    
+    // Reiniciar el índice de color cada vez que se actualiza el gráfico
+    colorIndex = 0;
+
+    const selectedOptions = Array.from(countrySelectMultiple.selectedOptions);
+
+    if (selectedOptions.length > 5) {
+        alert("Por favor, selecciona un máximo de 5 países para la comparación en el gráfico radar.");
+        // Opcionalmente, deseleccionar el último país para forzar el límite
+        selectedOptions[selectedOptions.length - 1].selected = false; 
+        updateRadarChart(); // Llamar de nuevo después de la corrección
+        return;
+    }
+
+    const selectedCountries = selectedOptions
+        .map(option => allCountries.find(c => c.name === option.value));
+
+    const datasets = selectedCountries.map(country => {
+        const color = getColor(country.name);
+        const fillColor = color.replace(/[^,]+(?=\))/, '0.15'); // Menor opacidad para el relleno
+
+        return {
+            label: `${country.flag} ${country.name} (P${country.rank})`,
+            data: [
+                country.factors.apoyoSocial,
+                country.factors.libertad,
+                country.factors.corrupcion,
+                country.factors.generosidad,
+                country.factors.esperanzaVida
+            ],
+            backgroundColor: fillColor,
+            borderColor: color,
+            borderWidth: 3, // Borde más grueso
+            pointBackgroundColor: color,
+            pointBorderColor: '#fff',
+            pointRadius: 5 // Puntos más grandes
+        };
+    });
+
+    radarChartInstance = new Chart(radarChart, {
+        type: 'radar',
+        data: {
+            labels: ['Apoyo Social', 'Libertad para Elegir', 'Corrupción Percibida', 'Generosidad', 'Esperanza de Vida Saludable'],
+            datasets: datasets
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top',
+                    labels: {
+                        color: '#334155',
+                        font: { size: 14, weight: 'bold' }
+                    }
+                },
+                title: {
+                    display: true,
+                    text: 'Factores de Felicidad por País (Escala Normalizada)',
+                    font: { size: 18, weight: 'bold' },
+                    color: '#2563eb'
+                }
+            },
+            scales: {
+                r: {
+                    angleLines: { color: '#e0e7ff', lineWidth: 1 }, // Líneas de ángulo más claras
+                    grid: { color: '#c7d2fe', lineWidth: 1 },       // Líneas de rejilla más claras
+                    pointLabels: {
+                        font: { size: 14, weight: '600' },
+                        color: '#1e40af'
+                    },
+                    suggestedMin: 0,
+                    suggestedMax: 2.0 // Escala fija
+                }
+            }
+        }
+    });
+}
+
+countrySelectMultiple.addEventListener('change', updateRadarChart);
+// NO actualizar el radar aquí al cargar, esperar al clic.
+
+
+// ========================================================== -->
+const navLinks = document.querySelectorAll('.nav-tab-link');
+const pageSections = document.querySelectorAll('.page-section');
+const mainContainer = document.querySelector('main');
+let currentSortKey = 'rank'; // Clave de ordenamiento actual
+let currentSortAsc = true;  // Dirección de ordenamiento actual
+
+navLinks.forEach(link => {
+    link.addEventListener('click', (event) => {
+        event.preventDefault(); // Detener el salto de ancla por defecto
+        const targetId = link.getAttribute('href'); // Ej: "#dashboard"
+        
+        // 1. Ocultar todas las secciones
+        pageSections.forEach(section => {
+            section.style.display = 'none';
+        });
+        
+        // 2. Mostrar la sección objetivo
+        const targetSection = document.querySelector(targetId);
+        targetSection.style.display = 'block';
+        
+        // 3. Actualizar la clase "activa" en los enlaces de navegación
+        navLinks.forEach(l => l.classList.remove('active-nav-link'));
+        link.classList.add('active-nav-link');
+        
+        // 4. Lógica especial para inicializar/actualizar gráficos al mostrarlos
+        // MODIFICACIÓN: Añadida lógica para el dashboard
+        if (targetId === '#dashboard') {
+            renderChart('all'); // Dibuja el gráfico de barras
+        }
+        if (targetId === '#map-section') {
+            initializeMap(); // Inicializa o refresca el mapa
+        }
+        if (targetId === '#radar-section') {
+            updateRadarChart(); // Dibuja el gráfico radar
+        }
+        // NUEVO: Lógica para la tabla de datos
+        if (targetId === '#data-table-section') {
+            populateDataTable('rank', true); // Poblar la tabla
+        }
+        
+        // 5. Desplazar al inicio del contenedor <main> (opcional, pero bueno para UX)
+        // Si el target es la intro, no hacemos scroll.
+        if (targetId !== '#intro-section') {
+            // Liger ascroll para que el título de la sección sea visible bajo la nav pegajosa
+            window.scrollTo({
+                top: mainContainer.offsetTop - 80, // 80px aprox para la nav + padding
+                behavior: 'smooth'
+            });
+        } else {
+             window.scrollTo({ top: 0, behavior: 'smooth' }); // Scroll al inicio
+        }
+    });
+});
+
+
+// ========================================================== -->
+function populateRankingLists() {
+    const happyListContainer = document.getElementById('happy-list-container');
+    const sadListContainer = document.getElementById('sad-list-container');
+    
+    // Clonar y ordenar para no mutar el array original
+    const sortedByRank = [...allCountries].sort((a, b) => a.rank - b.rank);
+    
+    // Obtener Top 10
+    const top10 = sortedByRank.slice(0, 10);
+    
+    // Obtener Bottom 10 (ordenados del 137 al 146)
+    const bottom10 = sortedByRank.slice(sortedByRank.length - 10, sortedByRank.length);
+
+    // Poblar lista feliz
+    top10.forEach(country => {
+        const li = document.createElement('li');
+        li.textContent = `${country.flag} ${country.name} (Score: ${country.score.toFixed(3)})`;
+        happyListContainer.appendChild(li);
+    });
+    
+    // Poblar lista menos feliz
+    bottom10.forEach(country => {
+        const li = document.createElement('li');
+        li.setAttribute('data-rank', country.rank); // Añadir el rango para el CSS
+        li.textContent = `${country.flag} ${country.name} (Score: ${country.score.toFixed(3)})`;
+        sadListContainer.appendChild(li);
+    });
+}
+
+// Llamar a la nueva función al cargar la página
+populateRankingLists();
+
+
+// ========================================================== -->
+const faqQuestions = document.querySelectorAll('.faq-question');
+faqQuestions.forEach(btn => {
+    btn.addEventListener('click', () => {
+        const isActive = btn.classList.contains('active');
+        
+        // Opcional: Cerrar todas las demás respuestas
+        // faqQuestions.forEach(b => b.classList.remove('active'));
+        // document.querySelectorAll('.faq-answer').forEach(a => a.style.maxHeight = null);
+
+        // Abrir/Cerrar la actual
+        btn.classList.toggle('active');
+        const answer = btn.nextElementSibling;
+        
+        if (isActive) {
+            answer.style.maxHeight = null;
+        } else {
+            answer.style.maxHeight = answer.scrollHeight + "px";
+        }
+    });
+});
+
+// ========================================================== -->
+// Función para obtener valores anidados (ej. 'factors.apoyoSocial')
+function getNestedValue(obj, path) {
+    return path.split('.').reduce((acc, part) => acc && acc[part], obj);
+}
+
+// Función principal para poblar y ordenar la tabla
+function populateDataTable(sortKey, sortAsc) {
+    const tableBody = document.getElementById('data-table-body');
+    tableBody.innerHTML = ''; // Limpiar tabla
+
+    // Lógica de ordenamiento
+    const sortedData = [...allCountries].sort((a, b) => {
+        let valA = getNestedValue(a, sortKey);
+        let valB = getNestedValue(b, sortKey);
+
+        if (typeof valA === 'string') {
+            valA = valA.toLowerCase();
+            valB = valB.toLowerCase();
+        }
+
+        if (valA < valB) return sortAsc ? -1 : 1;
+        if (valA > valB) return sortAsc ? 1 : -1;
+        return 0;
+    });
+
+    // Poblar la tabla
+    sortedData.forEach(country => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td style="text-align: center;"><b>${country.rank}</b></td>
+            <td>${country.flag} ${country.name}</td>
+            <td>${country.score.toFixed(3)}</td>
+            <td>${country.factors.apoyoSocial.toFixed(3)}</td>
+            <td>${country.factors.libertad.toFixed(3)}</td>
+            <td>${country.factors.corrupcion.toFixed(3)}</td>
+            <td>${country.factors.generosidad.toFixed(3)}</td>
+            <td>${country.factors.esperanzaVida.toFixed(3)}</td>
+        `;
+        tableBody.appendChild(row);
+    });
+}
+
+// Añadir listeners a los encabezados de la tabla
+document.querySelectorAll('.data-table th.sortable').forEach(th => {
+    th.addEventListener('click', () => {
+        const sortKey = th.dataset.sortKey;
+        
+        // Resetear iconos
+        document.querySelectorAll('.data-table th.sortable').forEach(header => {
+            if (header !== th) {
+                header.removeAttribute('data-sort-dir');
+                header.querySelector('.sort-icon').textContent = '';
+            }
+        });
+
+        // Determinar nueva dirección
+        if (sortKey === currentSortKey) {
+            currentSortAsc = !currentSortAsc;
+        } else {
+            currentSortKey = sortKey;
+            currentSortAsc = true;
+        }
+        
+        // Actualizar icono
+        const sortDir = currentSortAsc ? 'asc' : 'desc';
+        th.setAttribute('data-sort-dir', sortDir);
+        th.querySelector('.sort-icon').textContent = currentSortAsc ? ' ▲' : ' ▼';
+
+        // Re-poblar la tabla
+        populateDataTable(currentSortKey, currentSortAsc);
+    });
+});
+
+
+// ========================================================== -->
+const darkModeToggle = document.getElementById('darkModeToggle');
+
+// Función para aplicar el modo (claro/oscuro)
+function applyTheme(isDark) {
+    if (isDark) {
+        document.body.classList.add('dark-mode');
+    } else {
+        document.body.classList.remove('dark-mode');
+    }
+}
+
+// Comprobar preferencia guardada al cargar la página
+const savedTheme = localStorage.getItem('theme');
+if (savedTheme) {
+    applyTheme(savedTheme === 'dark');
+} else {
+    // Opcional: Comprobar preferencia del sistema operativo
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    applyTheme(prefersDark);
+}
+
+// Listener para el botón
+darkModeToggle.addEventListener('click', () => {
+    const isDark = document.body.classList.toggle('dark-mode');
+    localStorage.setItem('theme', isDark ? 'dark' : 'light');
+});
+
+
+}); // Esta es la llave de cierre del DOMContentLoaded
+</script>
+</body>
+</html>
